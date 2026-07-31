@@ -18,14 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.arushi.jobtracker.dto.ApiResponseDTO;
 import com.arushi.jobtracker.dto.DashboardStatisticsDTO;
+import com.arushi.jobtracker.dto.JobApplicationRequestDTO;
+import com.arushi.jobtracker.dto.JobApplicationResponseDTO;
 import com.arushi.jobtracker.dto.PageResponse;
-import com.arushi.jobtracker.entity.JobApplication;
 import com.arushi.jobtracker.service.JobApplicationService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
 @RestController
@@ -50,9 +51,9 @@ public class JobApplicationController {
 		    @ApiResponse(responseCode = "400", description = "Validation failed")
 		})
 	@PostMapping
-	public ResponseEntity<ApiResponseDTO<JobApplication>> addJob(@Valid @RequestBody JobApplication job) {
-JobApplication savedJob = service.saveJobApplication(job);
-		
+	public ResponseEntity<ApiResponseDTO<JobApplicationResponseDTO>> addJob(
+	        @Valid @RequestBody JobApplicationRequestDTO dto) {
+JobApplicationResponseDTO savedJob = service.saveJobApplication(dto);
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(
 						new ApiResponseDTO<>(true, "Job Application Added Successfully", savedJob));
@@ -63,10 +64,8 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Fetch all Jobs."
 		)
 	@GetMapping
-	public ResponseEntity<ApiResponseDTO<List<JobApplication>>> getAllJobs() {
-
-	    List<JobApplication> jobs = service.showAllJobs();
-
+	public ResponseEntity<ApiResponseDTO<List<JobApplicationResponseDTO>>> getAllJobs() {
+	    List<JobApplicationResponseDTO> jobs = service.showAllJobs();
 	    return ResponseEntity.ok(
 	            new ApiResponseDTO<>(
 	                    true,
@@ -79,21 +78,19 @@ JobApplication savedJob = service.saveJobApplication(job);
 	@Operation(summary = "Get Job by ID",
 			description = "Returns a Job Application using its ID")
 	@GetMapping("/{id}")
-	public ResponseEntity<ApiResponseDTO<JobApplication>> getJobById(@PathVariable Long id) {
-		JobApplication job = service.getApplicationById(id);
+	public ResponseEntity<ApiResponseDTO<JobApplicationResponseDTO>> getJobById(@PathVariable Long id) {
+		JobApplicationResponseDTO job = service.getApplicationById(id);
 		
 		return ResponseEntity.ok(
 				new ApiResponseDTO<>(true, "Job fetched successfully", job));
 	}
-	
 	@Operation(
 		    summary = "Update details by ID",
 		    description = "Update any details of Job Application."
 		)
 	@PutMapping("/{id}")
-	public ResponseEntity<ApiResponseDTO<JobApplication>> updateJob(@PathVariable Long id,@Valid @RequestBody JobApplication updatedJob) {
-
-	    JobApplication updated = service.updateApplicationDetails(id, updatedJob);
+	public ResponseEntity<ApiResponseDTO<JobApplicationResponseDTO>> updateJob(@PathVariable Long id, @Valid @RequestBody JobApplicationRequestDTO dto) {
+		JobApplicationResponseDTO updated = service.updateApplicationDetails(id, dto);
 
 	    return ResponseEntity.ok(
 	            new ApiResponseDTO<>(
@@ -128,7 +125,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Retrieve job applications with pagination and sorting support."
 		)
 	@GetMapping("/page")
-	public PageResponse<JobApplication> getJobs(
+	public PageResponse<JobApplicationResponseDTO> getJobs(
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size,
 			@RequestParam(defaultValue = "id") String sortBy,
@@ -142,7 +139,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns jobs whose company name contains the given keyword."
 		)
 	@GetMapping("/search/company")
-	public List<JobApplication> searchCompany(@RequestParam String companyName){
+	public List<JobApplicationResponseDTO> searchCompany(@RequestParam String companyName){
 		return service.searchByCompanyName(companyName);
 	}
 	
@@ -151,7 +148,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns jobs based on status."
 		)
 	@GetMapping("/search/status")
-	public List<JobApplication> searchByStatus(@RequestParam String status){
+	public List<JobApplicationResponseDTO> searchByStatus(@RequestParam String status){
 		return service.findByApplicationStatus(status);
 	}
 	
@@ -160,7 +157,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns jobs based on specific location."
 		)
 	@GetMapping("/search/location")
-	public List<JobApplication> searchByLocation(@RequestParam String location){
+	public List<JobApplicationResponseDTO> searchByLocation(@RequestParam String location){
 		return service.findByLocation(location);
 	}
 	
@@ -169,7 +166,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns job by company Name and status."
 		)
 	@GetMapping("/search/filter")
-	public List<JobApplication> searchByCompanyAndStatus(@RequestParam String companyName, @RequestParam String status){
+	public List<JobApplicationResponseDTO> searchByCompanyAndStatus(@RequestParam String companyName, @RequestParam String status){
 		return service.findByCompanyNameAndApplicationStatus(companyName, status);
 	}
 	
@@ -178,7 +175,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns all jobs having package greater than the specified amount."
 		)
 	@GetMapping("/search/package")
-	public List<JobApplication> searchByPackageGreaterThan(@RequestParam double packageOffered){
+	public List<JobApplicationResponseDTO> searchByPackageGreaterThan(@RequestParam double packageOffered){
 		return service.findByPackageOfferedGreaterThan(packageOffered);
 	}
 	
@@ -187,7 +184,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Search the company Name by any prefix."
 		)
 	@GetMapping("/search/company/start")
-	public List<JobApplication> searchByStartingWith(@RequestParam String prefix){
+	public List<JobApplicationResponseDTO> searchByStartingWith(@RequestParam String prefix){
 		return service.findByCompanyNameStartsWith(prefix);
 	}
 	
@@ -196,7 +193,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Search the company Name by any suffix."
 		)
 	@GetMapping("/search/company/end")
-	public List<JobApplication> searchByEndingWith(@RequestParam String suffix){
+	public List<JobApplicationResponseDTO> searchByEndingWith(@RequestParam String suffix){
 		return service.findByCompanyNameEndingWith(suffix);
 	}
 	
@@ -205,7 +202,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Search the jobs between the particular Dates."
 		)
 	@GetMapping("/search/date")
-	public List<JobApplication> searchBetweenDate(@RequestParam LocalDate start,
+	public List<JobApplicationResponseDTO> searchBetweenDate(@RequestParam LocalDate start,
 	       @RequestParam LocalDate end){
 		return service.findByApplicationDateBetween(start, end);
 	}
@@ -215,7 +212,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns the three job applications offering the highest package."
 		)
 	@GetMapping("/top3/package")
-	public List<JobApplication> getTop3HighestPackageJobs() {
+	public List<JobApplicationResponseDTO> getTop3HighestPackageJobs() {
 	    return service.findTop3ByOrderByPackageOfferedDesc();
 	}
 	
@@ -224,7 +221,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Search the latest job you applied for."
 		)
 	@GetMapping("/latest")
-	public JobApplication getLatestApplication() {
+	public JobApplicationResponseDTO getLatestApplication() {
 	    return service.findFirstByOrderByApplicationDateDesc();
 	}
 	
@@ -233,7 +230,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns all job applications using a JPQL query.."
 		)
 	@GetMapping("/jpql/all")
-	public List<JobApplication> getAllJobsJPQL(){
+	public List<JobApplicationResponseDTO> getAllJobsJPQL(){
 		return service.getAllJobsJPQL();
 	}
 	
@@ -242,8 +239,8 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Returns job applications whose offered package is greater than the specified value."
 		)
 	@GetMapping("/jpql/package")
-	public List<JobApplication> packageGreaterThan(@RequestParam double salary){
-		return service.getJobsGreaterThanPackage(salary);
+	public List<JobApplicationResponseDTO> packageGreaterThan(@RequestParam double packageOffered){
+		return service.getJobsGreaterThanPackage(packageOffered);
 	}
 	
 	@Operation(
@@ -279,7 +276,7 @@ JobApplication savedJob = service.saveJobApplication(job);
 		    description = "Delete the job by status like regretted or expired."
 		)
 	@DeleteMapping("/status/delete")
-	public ResponseEntity<ApiResponseDTO<JobApplication>> deleteByStatus(@RequestParam String status) {
+	public ResponseEntity<ApiResponseDTO<Void>> deleteByStatus(@RequestParam String status) {
 	    service.deleteByStatus(status);
 	    return ResponseEntity.ok(
 	    	    new ApiResponseDTO<>(

@@ -2,7 +2,13 @@ package com.arushi.jobtracker.entity;
 
 import java.time.LocalDate;
 
+import org.hibernate.validator.constraints.URL;
+
+import com.arushi.jobtracker.enums.ApplicationStatus;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,7 +30,7 @@ public class JobApplication {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	@NotNull(message = "Company Job ID is Required")
+	@NotBlank(message = "Company Job ID is Required")
 	private String companyJobId;
 	@NotBlank(message = "Company Name is required")
 	@Size(min = 2, max = 50, message = "Company Name must be between 2 and 50 characters")
@@ -33,8 +39,11 @@ public class JobApplication {
 	private String jobRole;
 	@NotNull(message = "Application Date is required")
 	private LocalDate applicationDate;
-	@NotBlank(message = "Application Status is required")
-	private String applicationStatus;
+	
+	@NotNull(message = "Application Status is required")
+	@Enumerated(EnumType.STRING)
+	private ApplicationStatus applicationStatus;
+	@URL
 	private String jobLink;
 	@NotBlank(message = "Location is required")
 	private String location;

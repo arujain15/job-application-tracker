@@ -12,6 +12,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.arushi.jobtracker.dto.DashboardStatisticsDTO;
+import com.arushi.jobtracker.dto.JobApplicationRequestDTO;
+import com.arushi.jobtracker.dto.JobApplicationResponseDTO;
 import com.arushi.jobtracker.dto.JobSummaryDTO;
 import com.arushi.jobtracker.dto.PageResponse;
 import com.arushi.jobtracker.entity.JobApplication;
@@ -25,63 +27,92 @@ public class JobApplicationServiceImplementation implements JobApplicationServic
 	private static final Logger logger =
 	        LoggerFactory.getLogger(JobApplicationServiceImplementation.class);
 	
+	private JobApplicationResponseDTO mapToResponse(JobApplication job) {
+	    return new JobApplicationResponseDTO(
+	            job.getId(),
+	            job.getCompanyJobId(),
+	            job.getCompanyName(),
+	            job.getJobRole(),
+	            job.getApplicationDate(),
+	            job.getApplicationStatus(),
+	            job.getJobLink(),
+	            job.getLocation(),
+	            job.getPackageOffered(),
+	            job.getNotes()
+	    );
+	}
+	
 	public JobApplicationServiceImplementation(JobApplicationRepository repo) {
 	    this.repo = repo;
 	}
 	
 	@Override
-	public JobApplication saveJobApplication(JobApplication job) {
+	public JobApplicationResponseDTO saveJobApplication(JobApplicationRequestDTO job) {
 
 	    logger.info("Saving job application for company: {}", job.getCompanyName());
 
-	    JobApplication savedJob = repo.save(job);
+	    JobApplication entity = new JobApplication();
+
+	    entity.setCompanyJobId(job.getCompanyJobId());
+	    entity.setCompanyName(job.getCompanyName());
+	    entity.setJobRole(job.getJobRole());
+	    entity.setApplicationDate(job.getApplicationDate());
+	    entity.setApplicationStatus(job.getApplicationStatus());
+	    entity.setJobLink(job.getJobLink());
+	    entity.setLocation(job.getLocation());
+	    entity.setPackageOffered(job.getPackageOffered());
+	    entity.setNotes(job.getNotes());
+
+	    JobApplication savedJob = repo.save(entity);
 
 	    logger.info("Job application saved successfully with ID: {}", savedJob.getId());
 
-	    return savedJob;
+	    return mapToResponse(savedJob);
 	}
 
 	@Override
-	public List<JobApplication> showAllJobs() {
+	public List<JobApplicationResponseDTO> showAllJobs() {
 		logger.info("Fetching all job applications");
 		
 		List<JobApplication> jobs = repo.findAll();
 		
 		logger.info("Total jobs found: {}", jobs.size());
-		return jobs;
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public JobApplication getApplicationById(Long id) {
+	public JobApplicationResponseDTO getApplicationById(Long id) {
 		logger.info("Fetching job with ID: {}", id);
 		
-		JobApplication jobApplication = repo.findById(id).orElseThrow(() -> new JobIdNotFoundException("Job with ID " + id + " not found."));
+		JobApplication job = repo.findById(id).orElseThrow(() -> new JobIdNotFoundException("Job with ID " + id + " not found."));
 		logger.info("Job with ID {} found successfully", id);
 		
-		return jobApplication;
+		return mapToResponse(job);
 	}
 
 	@Override
-	public JobApplication updateApplicationDetails(Long id, JobApplication updatedJob) {
+	public JobApplicationResponseDTO updateApplicationDetails(Long id, JobApplicationRequestDTO dto) {
 		
 		logger.info("Updating job with ID: {}", id);
 		
 		JobApplication existingJob = repo.findById(id).orElseThrow(() -> new JobIdNotFoundException("Job with ID " + id + " not found."));
-		existingJob.setCompanyName(updatedJob.getCompanyName());
-		existingJob.setCompanyJobId(updatedJob.getCompanyJobId());
-		existingJob.setJobRole(updatedJob.getJobRole());
-		existingJob.setApplicationStatus(updatedJob.getApplicationStatus());
-		existingJob.setJobLink(updatedJob.getJobLink());
-		existingJob.setApplicationDate(updatedJob.getApplicationDate());
-		existingJob.setLocation(updatedJob.getLocation());
-		existingJob.setPackageOffered(updatedJob.getPackageOffered());
-		existingJob.setNotes(updatedJob.getNotes());
+		existingJob.setCompanyName(dto.getCompanyName());
+		existingJob.setCompanyJobId(dto.getCompanyJobId());
+		existingJob.setJobRole(dto.getJobRole());
+		existingJob.setApplicationStatus(dto.getApplicationStatus());
+		existingJob.setJobLink(dto.getJobLink());
+		existingJob.setApplicationDate(dto.getApplicationDate());
+		existingJob.setLocation(dto.getLocation());
+		existingJob.setPackageOffered(dto.getPackageOffered());
+		existingJob.setNotes(dto.getNotes());
 		
 		JobApplication updated = repo.save(existingJob);
 
 		logger.info("Job with ID {} updated successfully", id);
 
-		return updated;
+		return mapToResponse(updated);
 	}
 
 	@Override
@@ -93,7 +124,7 @@ public class JobApplicationServiceImplementation implements JobApplicationServic
 	}
 
 	@Override
-	public PageResponse<JobApplication> getAllJobsWithPagination(int page, int size, String sortBy, String direction) {
+	public PageResponse<JobApplicationResponseDTO> getAllJobsWithPagination(int page, int size, String sortBy, String direction) {
 		
 		logger.info(
 			    "Fetching page {}, size {}, sortBy {}, direction {}",
@@ -108,102 +139,151 @@ public class JobApplicationServiceImplementation implements JobApplicationServic
 		Pageable pageable = PageRequest.of(page, size, sort);
 		
 		Page<JobApplication> pageResult = repo.findAll(pageable);
+		
+		List<JobApplicationResponseDTO> jobs = pageResult.getContent()
+		        .stream()
+		        .map(this::mapToResponse)
+		        .toList();
+		
 		return new PageResponse<>(
-				pageResult.getContent(),
-				pageResult.getNumber(),
-				pageResult.getTotalElements(),
-				pageResult.getTotalPages(),
-				pageResult.getSize(),
-				pageResult.isFirst(),
-				pageResult.isLast(),
-				pageResult.hasNext(),
-				pageResult.hasPrevious()); 
+		        jobs,
+		        pageResult.getNumber(),
+		        pageResult.getTotalElements(),
+		        pageResult.getTotalPages(),
+		        pageResult.getSize(),
+		        pageResult.isFirst(),
+		        pageResult.isLast(),
+		        pageResult.hasNext(),
+		        pageResult.hasPrevious()
+		);
 	}
 
 	@Override
-	public List<JobApplication> searchByCompanyName(String companyName) {
+	public List<JobApplicationResponseDTO> searchByCompanyName(String companyName) {
 		logger.info("Searching jobs for company: {}", companyName);
-		return repo.findByCompanyNameContainingIgnoreCase(companyName);
+		List<JobApplication> jobs = repo.findByCompanyNameContainingIgnoreCase(companyName);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByApplicationStatus(String status) {
+	public List<JobApplicationResponseDTO> findByApplicationStatus(String status) {
 		
 		logger.info("Searching jobs with status: {}", status);
 		
-		return repo.findByApplicationStatus(status);
+		List<JobApplication> jobs = repo.findByApplicationStatus(status);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByLocation(String location) {
+	public List<JobApplicationResponseDTO> findByLocation(String location) {
 		
 		logger.info("Searching jobs with location: {}", location);
 		
-		return repo.findByLocation(location);
+		List<JobApplication> jobs = repo.findByLocation(location);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByCompanyNameAndApplicationStatus(String companyName, String applicationStatus) {
+	public List<JobApplicationResponseDTO> findByCompanyNameAndApplicationStatus(String companyName, String applicationStatus) {
 		
 		logger.info("Searching jobs with company name {} and status {}", companyName, applicationStatus);
 		
-		return repo.findByCompanyNameAndApplicationStatus(companyName, applicationStatus);
+		List<JobApplication> jobs = repo.findByCompanyNameAndApplicationStatus(companyName, applicationStatus);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByPackageOfferedGreaterThan(double packageOffered) {
+	public List<JobApplicationResponseDTO> findByPackageOfferedGreaterThan(double packageOffered) {
 		
 		logger.info("Searching jobs with package greater than : {}", packageOffered);
 		
-		return repo.findByPackageOfferedGreaterThan(packageOffered);
+		List<JobApplication> jobs = repo.findByPackageOfferedGreaterThan(packageOffered);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByCompanyNameStartsWith(String prefix) {
+	public List<JobApplicationResponseDTO> findByCompanyNameStartsWith(String prefix) {
 		
 		logger.info("Searching jobs with company Name starts with: {}", prefix);
 		
-		return repo.findByCompanyNameStartsWith(prefix);
+		List<JobApplication> jobs = repo.findByCompanyNameStartsWith(prefix);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByCompanyNameEndingWith(String suffix) {
+	public List<JobApplicationResponseDTO> findByCompanyNameEndingWith(String suffix) {
 		
 		logger.info("Searching jobs with company name ending with: {}", suffix);
 		
-		return repo.findByCompanyNameEndingWith(suffix);
+		 List<JobApplication> jobs = repo.findByCompanyNameEndingWith(suffix);
+		 
+		 return jobs.stream()
+					.map(this::mapToResponse)
+					.toList();
 	}
 
 	@Override
-	public List<JobApplication> findByApplicationDateBetween(LocalDate start, LocalDate end) {
+	public List<JobApplicationResponseDTO> findByApplicationDateBetween(LocalDate start, LocalDate end) {
 		
 		logger.info("Searching jobs between {} and {}", start, end);
 		
-		return repo.findByApplicationDateBetween(start, end);
+		 List<JobApplication> jobs = repo.findByApplicationDateBetween(start, end);
+		 
+		 return jobs.stream()
+					.map(this::mapToResponse)
+					.toList();
 	}
 
 	@Override
-	public List<JobApplication> findTop3ByOrderByPackageOfferedDesc() {
+	public List<JobApplicationResponseDTO> findTop3ByOrderByPackageOfferedDesc() {
 		
 		logger.info("Fetching top 3 job applications by offered package");
 		
-		return repo.findTop3ByOrderByPackageOfferedDesc();
+		List<JobApplication> jobs = repo.findTop3ByOrderByPackageOfferedDesc();
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
-	public JobApplication findFirstByOrderByApplicationDateDesc() {
+	public JobApplicationResponseDTO findFirstByOrderByApplicationDateDesc() {
 		
 		logger.info("Fetching latest job application");
 		
-		return repo.findFirstByOrderByApplicationDateDesc();
+		JobApplication jobs = repo.findFirstByOrderByApplicationDateDesc();
+		
+		return mapToResponse(jobs);
 	}
 
 	@Override
-	public List<JobApplication> getAllJobsJPQL() {
+	public List<JobApplicationResponseDTO> getAllJobsJPQL() {
 		
 		logger.info("Fetching all jobs using JPQL");
 		
-		return repo.getAllJobsJPQL();
+		List<JobApplication> jobs = repo.getAllJobsJPQL();
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
@@ -235,11 +315,15 @@ public class JobApplicationServiceImplementation implements JobApplicationServic
 	}
 
 	@Override
-	public List<JobApplication> getJobsGreaterThanPackage(double salary) {
+	public List<JobApplicationResponseDTO> getJobsGreaterThanPackage(double salary) {
 		
 		logger.info("Fetching jobs with package greater than {}", salary);
 		
-		return repo.getJobsGreaterThanPackage(salary);
+		List<JobApplication> jobs = repo.getJobsGreaterThanPackage(salary);
+		
+		return jobs.stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 	@Override
@@ -274,7 +358,9 @@ public class JobApplicationServiceImplementation implements JobApplicationServic
 		
 		return new DashboardStatisticsDTO(
 				repo.countApplications(),
-				repo.avgPackage(),
+				repo.avgPackage() != null
+		        ? Math.round(repo.avgPackage() * 100.0) / 100.0
+		        : 0.0,
 				repo.highestPackage(),
 				repo.lowestPackage());
 	}

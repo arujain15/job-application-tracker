@@ -4,46 +4,47 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.arushi.jobtracker.dto.DashboardStatisticsDTO;
+import com.arushi.jobtracker.dto.JobApplicationRequestDTO;
+import com.arushi.jobtracker.dto.JobApplicationResponseDTO;
 import com.arushi.jobtracker.dto.JobSummaryDTO;
 import com.arushi.jobtracker.dto.PageResponse;
-import com.arushi.jobtracker.entity.JobApplication;
 
 public interface JobApplicationService {
 	
-	public JobApplication saveJobApplication(JobApplication job);
+	public JobApplicationResponseDTO saveJobApplication(JobApplicationRequestDTO job);
 	
-	public List<JobApplication> showAllJobs();
+	public List<JobApplicationResponseDTO> showAllJobs();
 	
-	public JobApplication getApplicationById(Long id);
+	public JobApplicationResponseDTO getApplicationById(Long id);
 	
-	public JobApplication updateApplicationDetails(Long id, JobApplication updatedJob);
+	public JobApplicationResponseDTO updateApplicationDetails(Long id, JobApplicationRequestDTO dto);
 	
-	PageResponse<JobApplication> getAllJobsWithPagination(int page, int size, String sortBy, String direction);
+	PageResponse<JobApplicationResponseDTO> getAllJobsWithPagination(int page, int size, String sortBy, String direction);
 	
-	List<JobApplication> searchByCompanyName(String companyName);
+	List<JobApplicationResponseDTO> searchByCompanyName(String companyName);
 	
-	List<JobApplication> findByApplicationStatus(String status);
+	List<JobApplicationResponseDTO> findByApplicationStatus(String status);
 	
-	List<JobApplication> findByLocation(String location);
+	List<JobApplicationResponseDTO> findByLocation(String location);
 	
-	List<JobApplication> findByCompanyNameAndApplicationStatus(String companyName,
+	List<JobApplicationResponseDTO> findByCompanyNameAndApplicationStatus(String companyName,
 	        String applicationStatus);
 	
 	public void deleteApplication(Long id);
 	
-	List<JobApplication> findByPackageOfferedGreaterThan(double packageOffered);
+	List<JobApplicationResponseDTO> findByPackageOfferedGreaterThan(double packageOffered);
 
-	List<JobApplication> findByCompanyNameStartsWith(String prefix);
+	List<JobApplicationResponseDTO> findByCompanyNameStartsWith(String prefix);
 	
-	List<JobApplication> findByCompanyNameEndingWith(String suffix);
+	List<JobApplicationResponseDTO> findByCompanyNameEndingWith(String suffix);
 	
-	List<JobApplication> findByApplicationDateBetween(LocalDate start, LocalDate end);
+	List<JobApplicationResponseDTO> findByApplicationDateBetween(LocalDate start, LocalDate end);
 	
-	List<JobApplication> findTop3ByOrderByPackageOfferedDesc();
+	List<JobApplicationResponseDTO> findTop3ByOrderByPackageOfferedDesc();
 	
-	JobApplication findFirstByOrderByApplicationDateDesc();
+	JobApplicationResponseDTO findFirstByOrderByApplicationDateDesc();
 	
-	List<JobApplication> getAllJobsJPQL();
+	List<JobApplicationResponseDTO> getAllJobsJPQL();
 	
 	Long countApplications();
 	
@@ -55,7 +56,7 @@ public interface JobApplicationService {
 	
 	List<JobSummaryDTO> getJobSummary();
 	
-	List<JobApplication> getJobsGreaterThanPackage(double salary);
+	List<JobApplicationResponseDTO> getJobsGreaterThanPackage(double salary);
 	
 	int updateApplicationStatus(Long id, String status);
 	

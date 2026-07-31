@@ -1,14 +1,16 @@
 package com.arushi.jobtracker.dto;
 
+import com.arushi.jobtracker.enums.ApplicationStatus;
+
 public class JobSummaryDTO {
 	private String companyName;
 	private String jobRole;
-	private String applicationStatus;
+	private ApplicationStatus applicationStatus;
 	
 	public JobSummaryDTO() {
 	}
 
-	public JobSummaryDTO(String companyName, String jobRole, String applicationStatus) {
+	public JobSummaryDTO(String companyName, String jobRole, ApplicationStatus applicationStatus) {
 		this.companyName = companyName;
 		this.jobRole = jobRole;
 		this.applicationStatus = applicationStatus;
@@ -30,11 +32,11 @@ public class JobSummaryDTO {
 		this.jobRole = jobRole;
 	}
 
-	public String getApplicationStatus() {
+	public ApplicationStatus getApplicationStatus() {
 		return applicationStatus;
 	}
 
-	public void setApplicationStatus(String applicationStatus) {
+	public void setApplicationStatus(ApplicationStatus applicationStatus) {
 		this.applicationStatus = applicationStatus;
 	}
 		
